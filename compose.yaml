@@ -32,7 +32,7 @@ services:
   # QA tools: their only version pins, tag plus digest since a tag can be moved (Dependabot bumps
   # both). The profile keeps them out of `docker compose up`.
   hadolint:
-    image: ghcr.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
+    image: ghcr.io/hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
     profiles: [tools]
     entrypoint: ["hadolint"]
     working_dir: /repo
@@ -72,7 +72,7 @@ services:
       - .:/repo:ro
 
   zensical:
-    image: zensical/zensical:0.0.74@sha256:320359ae80b496e613a6d03162dbbae388c40dc02033f768612b7a9c449e1faf
+    image: zensical/zensical:0.1.6@sha256:5cbe3581f57808251c178b4ec5176f73a4c4189d485b2579d25126a31ea91f9d
     profiles: [tools]
     user: "${PUID:-1000}:${PGID:-1000}"
     working_dir: /docs
@@ -114,7 +114,7 @@ services:
 
   # A real Prometheus, to check that it can read the image's metrics.
   e2e-prometheus:
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     profiles: [e2e]
     volumes:
       - ./tests/e2e/prometheus.yml:/etc/prometheus/prometheus.yml:ro
