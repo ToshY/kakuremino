@@ -1,0 +1,86 @@
+[
+  {
+    "hostname": "us13201.nordvpn.com",
+    "load": 9,
+    "locations": [
+      {
+        "country": {
+          "code": "US"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "uk6219.nordvpn.com",
+    "load": 14,
+    "locations": [
+      {
+        "country": {
+          "code": "GB"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "de1545.nordvpn.com",
+    "load": 13,
+    "locations": [
+      {
+        "country": {
+          "code": "DE"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "se575.nordvpn.com",
+    "load": 13,
+    "locations": [
+      {
+        "country": {
+          "code": "SE"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "jp1275.nordvpn.com",
+    "load": 18,
+    "locations": [
+      {
+        "country": {
+          "code": "JP"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "ca2245.nordvpn.com",
+    "load": 12,
+    "locations": [
+      {
+        "country": {
+          "code": "CA"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "br161.nordvpn.com",
+    "load": 13,
+    "locations": [
+      {
+        "country": {
+          "code": "BR"
+        }
+      }
+    ],
+    "status": "online"
+  }
+]

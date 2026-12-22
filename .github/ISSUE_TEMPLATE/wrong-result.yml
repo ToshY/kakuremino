@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-issue-forms.json
+# docs: https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+
+name: 🚧 Wrong result on a site
+description: Kakuremino misjudged a page, or an engine gets through on its own but not through Kakuremino
+title: "[Wrong result]: "
+labels: ["wrong result"]
+body:
+  - type: markdown
+    attributes:
+      # One line per paragraph: GitHub shows every line break in a form's Markdown.
+      value: |
+        Kakuremino has no way past bot protection of its own: it runs engines (curl_cffi, FlareSolverr, TRAWL and others) and recognises block pages. **If no engine gets through** in `kakuremino probe`, that's not something this repository can fix: see [When a site stays blocked](https://toshy.github.io/kakuremino/blocked-sites/) for what to try, and report an engine's own failure to that engine's project.
+
+        This form is for three cases: a block page counted as a success, a real page counted as blocked, or an engine that gets through on its own but not through Kakuremino. Pages behind a login, a paywall or a CAPTCHA a person has to solve are out of scope. Run the commands below where Kakuremino runs, for example with `docker compose exec kakuremino`.
+  - type: checkboxes
+    attributes:
+      label: Before you report
+      options:
+        - label: I have searched the existing issues for this site
+          required: true
+        - label: The page opens in a normal browser without logging in or paying
+          required: true
+        - label: It's one of the three cases below, not "no engine gets through"
+          required: true
+        - label: I have removed credentials, API keys and proxy passwords from everything below
+          required: true
+  - type: dropdown
+    id: case
+    attributes:
+      label: What went wrong
+      options:
+        - A block page was counted as a success (the attempts show no block)
+        - A real page was counted as blocked
+        - An engine gets through on its own, but not through Kakuremino
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The page it happens on.
+      placeholder: https://www.example.com/recipes/123
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kakuremino version
+      description: The output of `kakuremino --version`.
+      placeholder: x.y.z
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      description: The result depends on the IP address Kakuremino connects from.
+      options:
+        - Residential (home internet)
+        - VPN
+        - Data centre or cloud server
+        - Mobile network
+        - Don't know
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Output of `kakuremino probe <URL>`
+      description: Every engine and a few extra browser fingerprints, each on its own.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: fetch
+    attributes:
+      label: Attempts of `kakuremino fetch <URL> > /dev/null`
+      description: The attempts through your own routes; the page itself isn't needed.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What shows it
+      description: >-
+        For a misjudged page: its title and what a browser shows there (a few lines of the page's HTML help, with
+        IDs and personal data removed). For an engine that gets through on its own: how you called it directly
+        (for example the `curl` request to FlareSolverr's `/v1`) and what it returned.
+    validations:
+      required: true
+  - type: textarea
+    id: engines
+    attributes:
+      label: Output of `kakuremino engines`
+      description: "Optional: only if you changed the engines or routes. Proxy passwords are hidden, but check for other credentials."
+      render: json
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: "Optional: since when it happens, the client you use (such as Mealie or Prowlarr)."

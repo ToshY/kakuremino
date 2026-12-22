@@ -1,0 +1,123 @@
+# Sites for `task benchmark` (scripts/benchmark.py): real pages that someone reported blocked for
+# scrapers, as `<source> <url>` (source: the repository and issue number of the report). Real sites
+# only belong in this manual benchmark, never in tests or CI. Remove a URL once its page is gone.
+
+# Recipe sites, from recipe managers (mealie-recipes/mealie, TandoorRecipes/recipes) and
+# hhursev/recipe-scrapers
+mealie#456 https://cookpad.com/us/recipes/5544853-sous-vide-smoked-beef-ribs
+mealie#3863 https://cookpad.com/es/recetas/13694317-pechugas-de-pollo-al-horno-en-salmuera
+mealie#3010 https://www.crock-pot.com/on/demandware.store/Sites-crockpot-Site/default/Content-Show?cid=sweet-and-spicy-orange-chicken
+mealie#4024 https://www.foodnetwork.com/recipes/ina-garten/1770-house-meatloaf-recipe-2109034
+mealie#3868 https://www.k-ruoka.fi/reseptit/bbq-hampurilaiset
+mealie#6580 https://www.thekitchn.com/apple-cream-cheese-dump-cake-recipe-23755258
+mealie#4560 https://www.edeka.de/rezepte/rezept/kuerbis-risotto.jsp
+mealie#4575 https://theloopywhisk.com/2024/06/29/gluten-free-burger-buns/
+mealie#4600 https://www.kwestiasmaku.com/kuchnia_polska/kotlety_mielone/przepis.html
+mealie#4706 https://akispetretzikis.com/recipe/8617/zymarika-me-choirino-ston-fourno
+mealie#4868 https://damndelicious.net/2023/02/13/roasted-sweet-potatoes/
+mealie#4960 https://www.seriouseats.com/ham-and-cheese-sandwich-recipe-8605187
+mealie#5071 https://www.fattoincasadabenedetta.it/ricetta/pollo-alle-mandorle/
+mealie#5888 https://www.taste.com.au/recipes/15-minute-chicken-corn-noodle-soup-recipe/5yiglkxj
+mealie#6460 https://marcwiner.com/pad-thai/
+mealie#6636 https://www.hellofresh.de/recipes/bio-hahnchenfilets-in-sticky-orangen-zwiebelsosse-68baca7003f6ba062d8efc3e
+mealie#8404 https://www.hellofresh.co.uk/recipes/cheesy-chicken-parmigiana-burger-6a1814443519564cfc17f115
+mealie#6939 https://www.waitrose.com/ecom/recipe/thirty-plant-lasagne
+mealie#7249 https://www.eatingwell.com/creamy-garlic-chicken-broccoli-skillet-11900291
+mealie#7704 https://www.killingthyme.net/the-best-crispy-air-fryer-chicken-cutlets/
+mealie#8417 https://recipeswithscotty.com/cajun-chicken-tortellini/
+mealie#8436 https://www.justonecookbook.com/nikuman-steamed-pork-buns/
+mealie#8623 https://www.ah.nl/allerhande/recept/R-R1302914/gezonde-tomatensoep
+recipe-scrapers#2110 https://www.allrecipes.com/recipe/158968/spinach-and-feta-turkey-burgers/
+recipe-scrapers#1354 https://www.bestrecipes.com.au/recipes/satay-chicken-recipe-2/qghxutqi
+recipe-scrapers#1195 https://www.boodschappen.nl/recept/kardemomkoekjes-met-pistache/
+recipe-scrapers#1576 https://www.maangchi.com/recipe/chaesik-kimchi
+recipe-scrapers#677 https://www.rewe.de/rezepte/tomaten-tortellini-pfanne/
+tandoor#465 https://alltommat.se/recept/stekt-rodbetsgnocchi-med-brynt-valnotssmor/
+tandoor#4745 https://damndelicious.net/2015/02/18/easy-thai-shrimp-soup/
+tandoor#2466 https://thebigmansworld.com/vegan-snickers-cake/
+tandoor#4871 https://www.101cookbooks.com/farro-salad-olives-pecorino/
+tandoor#1021 https://www.ah.nl/allerhande/recept/R-R853514/witlof-met-peer-en-blauwaderkaas
+tandoor#647 https://www.allrecipes.com/recipe/284548/classic-chocolate-ice-cream-sandwich/
+tandoor#3371 https://www.chefkoch.de/rezepte/197781083682428/Schneller-Nudelauflauf.html
+tandoor#4489 https://www.seriouseats.com/easy-no-knead-olive-rosemary-pistachio-focaccia-kenji-recipe
+# The Belgian site of mealie#8623's shop: only mobile fingerprints get past Akamai here.
+mealie#8623 https://www.ah.be/allerhande/recept/R-R1196979/kip-cashew
+
+mealie#7355 https://www.24kitchen.pt/receita/cheesecake-de-queijo-da-ilha-com-ananas-caramelizado
+mealie#3686 https://www.aldi.com.au/recipes/main-meals-recipes/spinach-soup-recipe/
+mealie#6460 https://www.anjou-tourisme.com/fr/decouvrir-lanjou/pratiques/en-vins-et-recettes/recettes-de-lanjou/recette-du-cul-de-veau-langevine
+mealie#7337 https://benjaminaebuehi.substack.com/p/brown-butter-and-milk-chocolate-birthday
+mealie#2732 https://www.bhg.com.au/perfect-pork-roast
+mealie#6031 https://www.brianlagerstrom.com/recipes/speed-scratch-chicken-soup
+mealie#3524 https://www.colruyt.be/nl/lekker-koken/recept/scampi-torpedo-met-chimichurri
+mealie#5164 https://cookwell.com/recipe/crispy-oven-fries
+mealie#6540 https://www.cuisinez-pour-bebe.fr/parmentier-de-panais-au-canard-2/
+mealie#2488 https://www.dinneratthezoo.com/slow-cooker-chicken-tortilla-soup/
+mealie#3714 https://emeals.com/recipes/recipe-47273-303002-Shrimp-and-Sausage-Jambalaya
+mealie#4820 https://www.epicurious.com/recipes/food/views/pasta-al-pomodoro-365186
+mealie#2804 https://www.fatkitchen.com/low-carb-challah-bread/
+mealie#4977 https://www.gousto.co.uk/cookbook/recipes/sun-dried-tomato-spinach-cannelloni
+mealie#7489 https://grubby.co.uk/vegan-recipes/recipe/sweet-potato-peanut-stew
+mealie#5007 https://www.hellofresh.com/recipes/salsa-verde-enchiladas-5d56f4
+mealie#2733 https://recepti.index.hr/recept/1328-burek-sa-sirom
+mealie#4135 https://www.indianhealthyrecipes.com/palak-paneer-recipe-easy-paneer-recipes-step-by-step-pics/
+mealie#7730 https://www.lecreuset.ch/de_CH/das-beste-brot-der-welt/r0000000000491.html
+mealie#3229 https://www.madewithlau.com/recipes/siu-yuk-crispy-pork-belly
+mealie#7722 https://www.marcelpaa.com/rezepte/griechische-koulouri/
+mealie#7720 https://www.matprat.no/oppskrifter/familien/hamburger/
+mealie#7779 https://www.mykitchenlove.com/chili-lime-chicken-wings/
+mealie#5041 https://nutrail.com/blogs/nutrail-blog/peanut-butter-cookie-dough-bites
+mealie#6915 https://www.peasmaker.nl/blogs/alle/vegan-panang-curry
+mealie#5444 https://realfood.tesco.com/recipes/broccoli-pesto-pasta-with-spicy-crumbs.html
+mealie#4564 https://recepti.gotvach.bg/r-4531
+mealie#4628 https://recipecenter.stopandshop.com/recipes/93823/baked-macaroni-chicken-and-spinach-casserole
+mealie#4010 https://sallysbakingaddiction.com/lemon-sweet-rolls/
+mealie#9379 https://www.salutbonjour.ca/cuisine/recettes/orzo-cremeux-aux-epinards-et-champignons
+mealie#5119 https://sugarspunrun.com/the-best-pizza-dough-recipe/
+mealie#3229 https://thewoksoflife.com/cantonese-roast-pork-belly/
+
+# Other sites, from lexiforest/curl_cffi, lexiforest/curl-impersonate, lwthiker/curl-impersonate,
+# FlareSolverr/FlareSolverr and ThePhaseless/Byparr
+curl-impersonate#93 https://kitsu.app/
+curl-impersonate#113 https://www.americanas.com.br/
+curl-impersonate#113 https://www.magazineluiza.com.br/
+curl-impersonate#219 https://allegro.pl/strefaokazji
+curl-impersonate#235 https://archive.ph/lxPIW
+curl-impersonate#256 https://finance.yahoo.com/quote/%5EFTMC/history/
+curl-impersonate#131 https://www.ea.com/
+curl-impersonate#24 https://www.ha.com/c/search-results.zx
+curl-impersonate#254 https://www.hwinfo.com/download/
+curl-impersonate#280 https://www.gratis.com/
+curl-impersonate#365 https://www.proxifier.com/
+curl-impersonate#101 https://tickets.vueling.com/
+curl_cffi#247 https://www.kleinanzeigen.de/
+curl_cffi#816 https://www.forum.hr/
+curl_cffi#428 https://teratail.com/questions/jn1e2zmiswoz32
+FlareSolverr#1026 https://steamdb.info/sub/363669/apps/
+FlareSolverr#207 https://www.fanfiction.net/
+FlareSolverr#1738 https://www.scrapingcourse.com/cloudflare-challenge
+FlareSolverr#1823 https://www.careerjet.cz/
+FlareSolverr#925 https://www.sahibinden.com/
+FlareSolverr#1187 https://www.cardkingdom.com/
+FlareSolverr#1725 https://www.linovelib.com/
+FlareSolverr#1693 https://www.imdb.com/title/tt6692188/
+Byparr#216 https://kick.com/
+FlareSolverr#953 https://www.ozon.ru/
+FlareSolverr#1547 https://linux.do/t/topic/1
+FlareSolverr#1518 https://fanart.tv/series/84669
+FlareSolverr#1804 https://queue-times.com/it/parks/12/map
+
+# Sites from D4Vinci/Scrapling's issues
+scrapling#118 https://codeforces.com/contest/1974/problem/A
+scrapling#146 https://www.ebay.com/
+scrapling#191 https://www.quora.com/How-long-do-you-think-it-will-be-before-America-quits-NATO
+scrapling#212 https://www.hilton.com/
+scrapling#234 https://tvri.go.id/berita
+scrapling#261 https://mamaearth.in/category/face-care
+scrapling#261 https://www.diptyqueparis.com/en_eu/c/perfumes.html
+scrapling#265 https://car.yiche.com/newcar/salesrank/?saleType=0&date=2026-03-01&energy=6&page=1
+scrapling#352 https://www.bayut.com/
+scrapling#421 https://www.vectorstock.com/royalty-free-vectors/car-vectors?page=3
+scrapling#428 https://shopee.com.br/
+scrapling#472 https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13777025
+scrapling#524 https://verito.com/

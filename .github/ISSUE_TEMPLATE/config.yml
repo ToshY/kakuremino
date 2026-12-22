@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-issue-config.json
+# docs: https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository#configuring-the-template-chooser
+
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a vulnerability
+    url: https://github.com/ToshY/kakuremino/security/policy
+    about: Report security issues privately, as described in the security policy, never in a public issue.
+  - name: 🚧 No engine gets through a site
+    url: https://toshy.github.io/kakuremino/blocked-sites/
+    about: What to try when every engine is blocked, and where to report an engine's own failure; not an issue here.
+  - name: 📖 Documentation
+    url: https://toshy.github.io/kakuremino
+    about: Setup, configuration, engines and recipes.

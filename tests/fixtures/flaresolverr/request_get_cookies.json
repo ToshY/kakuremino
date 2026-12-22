@@ -1,0 +1,29 @@
+{
+  "http_status": 200,
+  "body": {
+    "status": "ok",
+    "message": "Challenge not detected!",
+    "solution": {
+      "url": "https://httpbin.org/cookies",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+      "turnstile_token": null,
+      "headers": {},
+      "response": "<html><head><meta name=\"color-scheme\" content=\"light dark\"><meta charset=\"utf-8\"></head><body><pre>{\n  \"cookies\": {\n    \"session_id\": \"abc123\"\n  }\n}\n</pre><div class=\"json-formatter-container\"></div><\u2026(trimmed)",
+      "cookies": [
+        {
+          "domain": "httpbin.org",
+          "httpOnly": false,
+          "name": "session_id",
+          "path": "/",
+          "sameSite": "Lax",
+          "secure": true,
+          "value": "abc123"
+        }
+      ]
+    },
+    "startTimestamp": 1796945388948,
+    "endTimestamp": 1796945391021,
+    "version": "3.5.2"
+  }
+}

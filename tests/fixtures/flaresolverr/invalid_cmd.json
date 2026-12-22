@@ -1,0 +1,10 @@
+{
+  "http_status": 500,
+  "body": {
+    "status": "error",
+    "message": "Error: Request parameter 'cmd' = 'request.nope' is invalid.",
+    "startTimestamp": 1796940992070,
+    "endTimestamp": 1796940992070,
+    "version": "3.5.2"
+  }
+}

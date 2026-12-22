@@ -1,0 +1,110 @@
+#!/bin/sh
+# Install with `task git:hooks`; skip once with `git commit --no-verify`.
+
+PUID=$(id -u)
+PGID=$(id -g)
+export PUID PGID
+
+COMPOSE_RUN="docker compose --progress quiet run -T --rm --no-deps"
+DOCKER_COMPOSE_DEV="$COMPOSE_RUN dev"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+OUTPUT_DIR=$(mktemp -d)
+HOOK_EXIT_CODE=0
+
+cleanup() {
+  rm -rf "$OUTPUT_DIR"
+}
+
+abort() {
+  printf "\n⚠️ \033[33m%s\033[0m\n" "Aborted pre-commit hook"
+  cleanup
+  kill 0
+  exit 1
+}
+
+trap abort INT
+trap cleanup EXIT
+
+# Run a check in the background; its output is kept only when it fails.
+run_command() {
+  NAME=$1
+  COMMAND=$2
+  (
+    OUTPUT=$(eval "$COMMAND" 2>&1)
+    if [ $? -ne 0 ]; then
+      printf "\r\033[K❌ %s \033[31m%s\033[0m\n" "$NAME" "failed" >&2
+      echo "$OUTPUT" > "$OUTPUT_DIR/$NAME"
+      exit 1
+    fi
+    printf "\r\033[K✅ %s \033[32m%s\033[0m\n" "$NAME" "passed" >&2
+  ) &
+}
+
+# Wait for the running checks, then print the output of each failed one.
+report_failures() {
+  wait
+  for OUTPUT_FILE in "$OUTPUT_DIR"/*; do
+    [ -f "$OUTPUT_FILE" ] || continue
+    HOOK_EXIT_CODE=1
+    printf "\n----------------\n❌ %s\n\n" "$(basename "$OUTPUT_FILE")"
+    cat "$OUTPUT_FILE"
+    rm "$OUTPUT_FILE"
+  done
+}
+
+section() {
+  printf "\n======= \033[33m%s\033[0m =======\n" "$1" >&2
+}
+
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR | grep -E "$1"
+}
+
+printf " \033[33m%s\033[0m\n" "Executing pre-commit hook..."
+
+section "Secrets"
+run_command "Gitleaks" "$COMPOSE_RUN gitleaks git /repo --staged --redact --no-banner"
+report_failures
+
+section "Python"
+if [ -n "$(staged '\.py$|^pyproject\.toml$|^uv\.lock$|^Dockerfile$')" ]; then
+  docker compose build -q dev >/dev/null 2>&1
+  run_command "Black" "$DOCKER_COMPOSE_DEV black . --check --diff"
+  run_command "Ruff" "$DOCKER_COMPOSE_DEV ruff check ."
+  run_command "Mypy" "$DOCKER_COMPOSE_DEV mypy ."
+  run_command "Pytest" "$DOCKER_COMPOSE_DEV python -m pytest tests/ -q"
+  report_failures
+else
+  printf "ℹ️ No staged Python files\n"
+fi
+
+section "Dockerfile"
+if [ -n "$(staged '(^|/)Dockerfile$')" ]; then
+  run_command "Hadolint" "$COMPOSE_RUN hadolint Dockerfile"
+  report_failures
+else
+  printf "ℹ️ No staged Dockerfile\n"
+fi
+
+section "GitHub Actions"
+WORKFLOW_FILES=$(staged '^\.github/(workflows/.+\.ya?ml|dependabot\.ya?ml|actionlint\.ya?ml)$' | xargs)
+if [ -n "$WORKFLOW_FILES" ]; then
+  run_command "Actionlint" "$COMPOSE_RUN actionlint -color"
+  run_command "Zizmor" "$COMPOSE_RUN zizmor --color=always ."
+  # Only $PINACT_GITHUB_TOKEN if set (a read-only token), never the gh CLI's: see `task pinact`.
+  run_command "Pinact" "$COMPOSE_RUN pinact run --diff"
+  report_failures
+else
+  printf "ℹ️ No staged GitHub Actions files\n"
+fi
+
+section "Docs"
+if [ -n "$(staged '^docs/|^zensical\.toml$')" ]; then
+  run_command "Zensical" "$COMPOSE_RUN zensical build --clean --strict"
+  report_failures
+else
+  printf "ℹ️ No staged docs files\n"
+fi
+
+printf "\n"
+exit $HOOK_EXIT_CODE

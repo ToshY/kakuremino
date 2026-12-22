@@ -1,0 +1,13 @@
+        <script>
+            var seqid = "0000000000000000000000000000000000000000__captcha"
+        </script>
+        <script src="https://ssl.captcha.qq.com/TCaptcha.js"></script>
+        <script>
+            var captcha = new TencentCaptcha('0000000000', function(res){
+                var captchaResult = []
+                captchaResult.push(res.ret)
+                var content = captchaResult.join('\n')
+                loadXMLDoc("/WafCaptcha", content)
+            })
+            captcha.show()
+        </script>

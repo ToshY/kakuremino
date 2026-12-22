@@ -1,0 +1,22 @@
+# cache
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+mutants/
+.coverage
+htmlcov/
+.cache/
+# build
+site/
+build/
+dist/
+*.egg-info/
+# IDE
+.idea/
+.vscode/
+# env
+.env
+.venv/
+venv/

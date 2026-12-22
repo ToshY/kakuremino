@@ -1,0 +1,26 @@
+# The image under test (`e2e-kakuremino`). The `solver` engine and the API key come from
+# environment variables in compose.yaml, to test those too.
+allow_private_targets: true # the fake site and FlareSolverr are on the Compose network
+
+engines:
+  plain:
+    type: curl_cffi
+  browser:
+    type: curl_cffi
+    impersonate: chrome
+  insecure: # the fake HTTPS site has a certificate from a throwaway CA
+    type: curl_cffi
+    impersonate: chrome
+    verify: false
+
+routes:
+  - hosts: ["tls-site"]
+    chain: [insecure]
+  - hosts: ["solver-site"]
+    chain: [solver]
+  - hosts: ["*"]
+    chain: [plain, browser]
+
+proxy:
+  enabled: true
+  ca_dir: /ca

@@ -1,0 +1,86 @@
+[
+  {
+    "hostname": "socks-se10.nordvpn.com",
+    "load": 22,
+    "locations": [
+      {
+        "country": {
+          "code": "SE"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-us57.nordvpn.com",
+    "load": 39,
+    "locations": [
+      {
+        "country": {
+          "code": "US"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-nl3.nordvpn.com",
+    "load": 21,
+    "locations": [
+      {
+        "country": {
+          "code": "NL"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-se8.nordvpn.com",
+    "load": 15,
+    "locations": [
+      {
+        "country": {
+          "code": "SE"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-se9.nordvpn.com",
+    "load": 32,
+    "locations": [
+      {
+        "country": {
+          "code": "SE"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-us55.nordvpn.com",
+    "load": 6,
+    "locations": [
+      {
+        "country": {
+          "code": "US"
+        }
+      }
+    ],
+    "status": "online"
+  },
+  {
+    "hostname": "socks-us56.nordvpn.com",
+    "load": 4,
+    "locations": [
+      {
+        "country": {
+          "code": "US"
+        }
+      }
+    ],
+    "status": "online"
+  }
+]

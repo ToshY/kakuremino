@@ -1,0 +1,5 @@
+# actionlint 1.7.12 doesn't know GitHub's ubuntu-26.04 label yet (generally available since 2026); drop this
+# file once a newer actionlint does.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

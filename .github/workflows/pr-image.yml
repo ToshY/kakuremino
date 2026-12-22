@@ -1,0 +1,171 @@
+name: PR image
+
+# Fork PRs are skipped: their token can't push. Dependabot's too: they run before anyone reviews
+# them, and a write token next to a proposed (possibly compromised) action version could overwrite
+# the release images.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches:
+      - main
+    paths:
+      - "kakuremino/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "README.md"
+      - "LICENSE"
+      - ".github/workflows/pr-image.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/toshy/kakuremino
+  # Scoped per PR below: the release's cache is on its tag's ref, out of a pull request's reach.
+  CACHE: type=gha
+
+jobs:
+  image:
+    name: Build and push the PR image
+    if: >-
+      github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-26.04 # amd64 only: arm64 is emulated and slow, releases build both
+    timeout-minutes: 10 # runs take ~1-2.5 min; room for a build without cache
+    permissions:
+      contents: read
+      packages: write # push the pr-<number> image to ghcr.io
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=pr
+
+      - name: Build image for the smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: prod
+          load: true
+          tags: kakuremino:smoke
+          cache-from: ${{ env.CACHE }},scope=pr-${{ github.event.pull_request.number }}
+          cache-to: ${{ env.CACHE }},mode=max,scope=pr-${{ github.event.pull_request.number }}
+
+      - name: Smoke test
+        run: |
+          docker run --rm kakuremino:smoke --version
+          docker run -d --rm --name smoke -p 8000:8000 kakuremino:smoke
+          # Every error is retried: Docker accepts the port before the server listens. --max-time: a
+          # hanging server fails the step instead of holding the job.
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors --max-time 5 \
+            http://localhost:8000/api/v1/health | grep -F '"status":"ok"'
+          docker stop smoke
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The push moves the tag to the new image; the old one would stay behind untagged.
+      - name: Find the previous PR image
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: pr-${{ github.event.pull_request.number }}
+        run: |
+          ids=$(gh api --paginate "/users/$OWNER/packages/container/kakuremino/versions" \
+            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id' | xargs)
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+
+      - name: Push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: prod
+          push: true
+          # One platform, no attestation: a single manifest, so deleting the tag leaves no parts behind.
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: ${{ env.CACHE }},scope=pr-${{ github.event.pull_request.number }}
+
+      - name: Delete the previous PR image
+        if: steps.previous.outputs.ids != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: pr-${{ github.event.pull_request.number }}
+          PREVIOUS: ${{ steps.previous.outputs.ids }}
+        run: |
+          versions="/users/$OWNER/packages/container/kakuremino/versions"
+          # An unchanged image keeps its version (same digest): never delete the one tagged now.
+          current=$(gh api --paginate "$versions" \
+            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id' | xargs)
+          for id in $PREVIOUS; do
+            case " $current " in
+              *" $id "*) echo "Version $id is still $TAG; kept." ;;
+              *) gh api --method DELETE "$versions/$id" && echo "Deleted the previous $TAG (version $id)." ;;
+            esac
+          done
+
+      - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "### PR image"
+            echo
+            echo '```shell'
+            echo "docker pull $TAGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    name: Delete the PR image
+    if: >-
+      github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      packages: write # delete the pr-<number> package version
+    steps:
+      - name: Delete the pr-<number> image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: pr-${{ github.event.pull_request.number }}
+        run: |
+          versions="/users/$OWNER/packages/container/kakuremino/versions"
+          ids=$(gh api --paginate "$versions" \
+            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id')
+          if [ -z "$ids" ]; then
+            echo "No image tagged $TAG."
+            exit 0
+          fi
+          for id in $ids; do
+            gh api --method DELETE "$versions/$id"
+            echo "Deleted $TAG (version $id)."
+          done

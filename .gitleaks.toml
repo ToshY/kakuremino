@@ -1,0 +1,8 @@
+# Gitleaks: the default rules, plus files that may hold real secrets on purpose.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local, git-ignored environment file (task gitleaks scans the working tree)"
+# Paths are relative in git scans and start with /repo/ when the working tree is scanned.
+paths = ['''^(/repo/)?\.env$''']

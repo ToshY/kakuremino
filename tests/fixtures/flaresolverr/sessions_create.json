@@ -1,0 +1,11 @@
+{
+  "http_status": 200,
+  "body": {
+    "status": "ok",
+    "message": "Session created successfully.",
+    "session": "5aa72662-f4e7-11f1-b14d-7ec2c70f44bc",
+    "startTimestamp": 1796940992072,
+    "endTimestamp": 1796940992480,
+    "version": "3.5.2"
+  }
+}

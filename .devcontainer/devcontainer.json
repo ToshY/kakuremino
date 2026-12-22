@@ -1,0 +1,9 @@
+{
+    "name": "Kakuremino",
+    "image": "mcr.microsoft.com/devcontainers/base:noble",
+    "features": {
+        "ghcr.io/devcontainers-extra/features/go-task:1": {},
+        "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+    },
+    "forwardPorts": [8000, 8001]
+}

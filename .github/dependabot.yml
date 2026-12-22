@@ -1,0 +1,57 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: uv
+    directory: /
+    target-branch: main
+    # The benchmark's site list: a .txt file that isn't a requirements file.
+    exclude-paths:
+      - scripts/sites.txt
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    groups:
+      qa-tools:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: devcontainers
+    directory: /
+    target-branch: main
+    schedule:
+      interval: monthly
+    # No group: Dependabot's grouped PR title crashes for this ecosystem (TypeError, 2026-12).
+    cooldown:
+      default-days: 7

@@ -1,0 +1,19 @@
+{
+  "http_status": 200,
+  "body": {
+    "status": "ok",
+    "message": "Challenge not detected!",
+    "solution": {
+      "url": "https://example.com/",
+      "status": 200,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+      "turnstile_token": null,
+      "headers": {},
+      "response": "<html lang=\"en\"><head><meta charset=\"utf-8\"><link rel=\"icon\" href=\"data:,\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Example Domain</title><style>html{color-scheme:ligh\u2026(trimmed)",
+      "cookies": []
+    },
+    "startTimestamp": 1796940990683,
+    "endTimestamp": 1796940992068,
+    "version": "3.5.2"
+  }
+}

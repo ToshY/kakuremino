@@ -1,0 +1,1375 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kakuremino",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ca.pem": {
+      "get": {
+        "summary": "Ca Certificate",
+        "description": "The certificate clients must trust to verify HTTPS through the forward proxy.",
+        "operationId": "ca_certificate_api_v1_ca_pem_get",
+        "responses": {
+          "200": {
+            "description": "The forward proxy's CA certificate (PEM)."
+          },
+          "404": {
+            "description": "The forward proxy is disabled."
+          }
+        }
+      }
+    },
+    "/api/v1/fetch": {
+      "post": {
+        "summary": "Fetch",
+        "description": "Fetch a URL and return the response as JSON, with every engine attempt.",
+        "operationId": "fetch_api_v1_fetch_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Fetch Raw",
+        "description": "Fetch a URL with GET and return the target's response as-is.",
+        "operationId": "fetch_raw_api_v1_fetch_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "minLength": 1,
+              "maxLength": 2083,
+              "description": "URL to fetch, percent-encoded (it may contain ?, &, # or +).",
+              "title": "Url"
+            },
+            "description": "URL to fetch, percent-encoded (it may contain ?, &, # or +)."
+          },
+          {
+            "name": "engine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Engines to try, in this order, instead of the matching route (repeatable).",
+              "title": "Engine"
+            },
+            "description": "Engines to try, in this order, instead of the matching route (repeatable)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The target's body, status and content type."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/probe": {
+      "post": {
+        "summary": "Probe",
+        "description": "Try each engine on its own on a URL, plus a few fingerprints the config doesn't have,\nand suggest a route for the host.\n\nSends one request per engine; browser engines only when nothing else got through\n(unless `all`), so it can take a minute or two.",
+        "operationId": "probe_api_v1_probe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/engines": {
+      "get": {
+        "summary": "Engines",
+        "description": "The configured engines, routes (in the order they're matched) and proxy pools.",
+        "operationId": "engines_api_v1_engines_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnginesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/engines/health": {
+      "get": {
+        "summary": "Engines Health",
+        "description": "Each engine's own health check, such as whether a solver answers; null when it has none.\n\nNot part of `/health`: Kakuremino works while a solver is down.",
+        "operationId": "engines_health_api_v1_engines_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnginesHealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/hosts": {
+      "get": {
+        "summary": "Hosts",
+        "description": "Engines remembered per route and host, and solved challenges kept for reuse (no cookie values).",
+        "operationId": "hosts_api_v1_hosts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "description": "Counters and timings per engine since the start, for Prometheus to scrape.",
+        "operationId": "metrics_api_v1_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Prometheus's text format, version 0.0.4.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/proxies": {
+      "get": {
+        "summary": "Proxies",
+        "description": "Every proxy pool's health: which proxies are benched, and why.",
+        "operationId": "proxies_api_v1_proxies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProxiesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/flaresolverr/v1": {
+      "post": {
+        "tags": [
+          "FlareSolverr-compatible"
+        ],
+        "summary": "Flaresolverr",
+        "operationId": "flaresolverr_flaresolverr_v1_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cmd": {
+                    "type": "string",
+                    "title": "Cmd"
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Url"
+                  },
+                  "maxTimeout": {
+                    "type": "integer",
+                    "title": "Maxtimeout",
+                    "default": 60000
+                  },
+                  "postData": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Postdata"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "cmd"
+                ],
+                "title": "FlareSolverrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/flaresolverr/{api_key}/v1": {
+      "post": {
+        "tags": [
+          "FlareSolverr-compatible"
+        ],
+        "summary": "Flaresolverr With Key",
+        "operationId": "flaresolverr_with_key_flaresolverr__api_key__v1_post",
+        "parameters": [
+          {
+            "name": "api_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Api Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "cmd": {
+                    "title": "Cmd",
+                    "type": "string"
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Url"
+                  },
+                  "maxTimeout": {
+                    "default": 60000,
+                    "title": "Maxtimeout",
+                    "type": "integer"
+                  },
+                  "postData": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Postdata"
+                  }
+                },
+                "required": [
+                  "cmd"
+                ],
+                "title": "FlareSolverrRequest",
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AttemptResponse": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "title": "Elapsed Ms"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "proxy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxy",
+            "description": "Proxy used (from a proxy pool), without credentials."
+          },
+          "retry": {
+            "type": "integer",
+            "title": "Retry",
+            "description": "0 for an engine's first try, 1 for its first retry, …",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "elapsed_ms",
+          "status",
+          "blocked",
+          "error"
+        ],
+        "title": "AttemptResponse"
+      },
+      "EngineHealth": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "healthy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Healthy",
+            "description": "Whether the engine's own check passed; null when it has none (curl_cffi)."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "healthy"
+        ],
+        "title": "EngineHealth"
+      },
+      "EngineInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Settings",
+            "description": "The engine's settings; secrets (passwords, tokens, keys) hidden."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "settings"
+        ],
+        "title": "EngineInfo"
+      },
+      "EnginesHealthResponse": {
+        "properties": {
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineHealth"
+            },
+            "type": "array",
+            "title": "Engines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engines"
+        ],
+        "title": "EnginesHealthResponse"
+      },
+      "EnginesResponse": {
+        "properties": {
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineInfo"
+            },
+            "type": "array",
+            "title": "Engines"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteInfo"
+            },
+            "type": "array",
+            "title": "Routes"
+          },
+          "proxy_pools": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProxyPoolInfo"
+            },
+            "type": "object",
+            "title": "Proxy Pools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engines",
+          "routes",
+          "proxy_pools"
+        ],
+        "title": "EnginesResponse"
+      },
+      "FetchRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          },
+          "method": {
+            "type": "string",
+            "pattern": "^[A-Z]+$",
+            "title": "Method",
+            "default": "GET"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers",
+            "description": "Request headers. Content-Length, Transfer-Encoding, Expect and Host are set by the engine from the request it sends."
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "timeout": {
+            "type": "number",
+            "maximum": 300.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Timeout",
+            "description": "Seconds per attempt.",
+            "default": 30
+          },
+          "follow_redirects": {
+            "type": "boolean",
+            "title": "Follow Redirects",
+            "default": true
+          },
+          "engines": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engines",
+            "description": "Engine names to try, in this order, instead of the matching route's chain."
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "FetchRequest",
+        "description": "A request to fetch a URL through the configured engines."
+      },
+      "FetchResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "body_encoding": {
+            "type": "string",
+            "enum": [
+              "text",
+              "base64"
+            ],
+            "title": "Body Encoding"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptResponse"
+            },
+            "type": "array",
+            "title": "Attempts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "status",
+          "headers",
+          "body",
+          "body_encoding",
+          "engine",
+          "blocked",
+          "attempts"
+        ],
+        "title": "FetchResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version"
+        ],
+        "title": "HealthResponse"
+      },
+      "HostsResponse": {
+        "properties": {
+          "remembered": {
+            "items": {
+              "$ref": "#/components/schemas/RememberedEngine"
+            },
+            "type": "array",
+            "title": "Remembered",
+            "description": "Engines tried first per route and host (routes with `remember`)."
+          },
+          "reusable": {
+            "items": {
+              "$ref": "#/components/schemas/ReusableChallenge"
+            },
+            "type": "array",
+            "title": "Reusable",
+            "description": "Solved challenges kept per host (engines with `reuse_minutes`)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "remembered",
+          "reusable"
+        ],
+        "title": "HostsResponse"
+      },
+      "PoolStatus": {
+        "properties": {
+          "rotation": {
+            "type": "string",
+            "title": "Rotation"
+          },
+          "refusal_scope": {
+            "type": "string",
+            "title": "Refusal Scope"
+          },
+          "pool_benched_seconds": {
+            "type": "integer",
+            "title": "Pool Benched Seconds",
+            "description": "Seconds until a pool-wide bench (login refused, scope pool) ends."
+          },
+          "sticky_hosts": {
+            "type": "integer",
+            "title": "Sticky Hosts",
+            "description": "Target hosts currently stuck to a proxy."
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/ProxyStatus"
+            },
+            "type": "array",
+            "title": "Proxies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rotation",
+          "refusal_scope",
+          "pool_benched_seconds",
+          "sticky_hosts",
+          "proxies"
+        ],
+        "title": "PoolStatus"
+      },
+      "ProbeRequest": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          },
+          "configured_only": {
+            "type": "boolean",
+            "title": "Configured Only",
+            "description": "Only the configured engines, not the extra fingerprints.",
+            "default": false
+          },
+          "all": {
+            "type": "boolean",
+            "title": "All",
+            "description": "Try browser engines even when another engine got through.",
+            "default": false
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "toml",
+              "yaml"
+            ],
+            "title": "Format",
+            "description": "Format of the suggested config.",
+            "default": "toml"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "ProbeRequest",
+        "description": "What `POST /api/v1/probe` (and `kakuremino probe`) takes."
+      },
+      "ProbeResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "through": {
+            "type": "boolean",
+            "title": "Through",
+            "description": "Whether any engine got through."
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ProbeResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "not_tried": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Tried",
+            "description": "Browser engines not tried, because another engine got through."
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProbeRoute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The route that matches the host now."
+          },
+          "suggested_chain": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggested Chain",
+            "description": "Engines that got through: the fastest two others, then a browser engine."
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion",
+            "description": "A route for the host with that chain (and the engines it needs that the config doesn't have), in the requested format; null when nothing got through."
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "through",
+          "results",
+          "not_tried",
+          "route",
+          "suggested_chain",
+          "suggestion"
+        ],
+        "title": "ProbeResponse"
+      },
+      "ProbeResult": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "False for a fingerprint the config doesn't have, tried in addition."
+          },
+          "through": {
+            "type": "boolean",
+            "title": "Through",
+            "description": "An answer below 400 that isn't a block."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "title": "Elapsed Ms",
+            "description": "Every attempt of the engine, retries included."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "The page's title, when it got through: a block page the detection doesn't know also gets through, so check it."
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "The page's size in bytes, when it got through."
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptResponse"
+            },
+            "type": "array",
+            "title": "Attempts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "configured",
+          "through",
+          "status",
+          "blocked",
+          "error",
+          "elapsed_ms",
+          "title",
+          "size",
+          "attempts"
+        ],
+        "title": "ProbeResult"
+      },
+      "ProbeRoute": {
+        "properties": {
+          "hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hosts"
+          },
+          "chain": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chain"
+          },
+          "first_engine_through": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Engine Through",
+            "description": "Whether the route's first engine got through; null when it wasn't tried."
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosts",
+          "chain",
+          "first_engine_through"
+        ],
+        "title": "ProbeRoute"
+      },
+      "ProxiesResponse": {
+        "properties": {
+          "pools": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PoolStatus"
+            },
+            "type": "object",
+            "title": "Pools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pools"
+        ],
+        "title": "ProxiesResponse"
+      },
+      "ProxyPoolInfo": {
+        "properties": {
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "proxies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Proxies",
+            "description": "The pool's proxies, without credentials."
+          }
+        },
+        "type": "object",
+        "required": [
+          "size",
+          "proxies"
+        ],
+        "title": "ProxyPoolInfo"
+      },
+      "ProxyStatus": {
+        "properties": {
+          "proxy": {
+            "type": "string",
+            "title": "Proxy",
+            "description": "The proxy, without credentials."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "benched"
+            ],
+            "title": "State"
+          },
+          "benched_seconds": {
+            "type": "integer",
+            "title": "Benched Seconds",
+            "description": "Seconds until the bench ends; 0 when not benched."
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures",
+            "description": "Consecutive proxy failures; reset by a success."
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proxy",
+          "state",
+          "benched_seconds",
+          "failures",
+          "last_error"
+        ],
+        "title": "ProxyStatus"
+      },
+      "RememberedEngine": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "route": {
+            "type": "integer",
+            "title": "Route",
+            "description": "The route's index in `routes`."
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "seconds_left": {
+            "type": "integer",
+            "title": "Seconds Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "route",
+          "engine",
+          "seconds_left"
+        ],
+        "title": "RememberedEngine"
+      },
+      "ReusableChallenge": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "description": "The browser engine that solved it."
+          },
+          "proxy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxy",
+            "description": "The proxy the reuse goes through, without credentials."
+          },
+          "cookies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cookies",
+            "description": "The cookies' names, never their values."
+          },
+          "seconds_left": {
+            "type": "integer",
+            "title": "Seconds Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "engine",
+          "proxy",
+          "cookies",
+          "seconds_left"
+        ],
+        "title": "ReusableChallenge"
+      },
+      "RouteInfo": {
+        "properties": {
+          "hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hosts"
+          },
+          "chain": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosts",
+          "chain"
+        ],
+        "title": "RouteInfo"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API key"
+      }
+    }
+  }
+}

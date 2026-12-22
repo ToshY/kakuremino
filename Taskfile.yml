@@ -1,0 +1,292 @@
+version: '3'
+
+vars:
+  IMAGE: toshy/kakuremino
+
+env:
+  PUID:
+    sh: id -u
+  PGID:
+    sh: id -g
+  DOCKER_COMPOSE_RUN: docker compose --progress quiet run --rm --build --remove-orphans
+  # Tool images are defined only in compose.yaml; nothing to build.
+  TOOLS_RUN: docker compose --progress quiet run --rm
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  git:hooks:
+    desc: Install the git hooks from .githooks
+    silent: true
+    cmds:
+      - git config core.hooksPath .githooks
+      - printf "\033[32m%s\033[0m\n" "[git] hooks installed (core.hooksPath=.githooks)."
+
+  build:
+    desc: Build local images
+    vars:
+      TARGETS: [ 'dev', 'prod' ]
+    cmds:
+      - for:
+          var: TARGETS
+        cmd: docker buildx build --load --target {{.ITEM}} --tag {{.IMAGE}}:{{.ITEM}} .
+
+  up:
+    desc: Up dev service
+    silent: true
+    cmds:
+      - docker compose up -d --build --remove-orphans
+      - printf "Visit \033[32;4m%s\033[0m to use your application\n" "http://localhost:8000/api/v1/docs"
+
+  up:sidecars:
+    desc: Up dev service plus the FlareSolverr and ja3proxy sidecars
+    silent: true
+    cmds:
+      - docker compose --profile flaresolverr --profile ja3proxy up -d --build --remove-orphans
+      - printf "Visit \033[32;4m%s\033[0m to use your application\n" "http://localhost:8000/api/v1/docs"
+
+  down:
+    desc: Down dev service (and sidecars)
+    cmds:
+      - docker compose --profile flaresolverr --profile ja3proxy down --remove-orphans
+
+  logs:
+    desc: Show logs
+    cmds:
+      - docker compose logs -ft
+
+  shell:dev:
+    desc: Container shell
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev {{.CLI_ARGS | default "/bin/bash"}}
+
+  prod:server:
+    desc: Run the prod image (docker)
+    silent: true
+    vars:
+      TARGET: 'prod'
+    cmds:
+      - docker buildx build --quiet --load --target {{.TARGET}} --tag {{.IMAGE}}:{{.TARGET}} .
+      - docker run -it -p 8001:8000 --name kakuremino --rm {{.IMAGE}}:{{.TARGET}} {{.CLI_ARGS | default "serve"}}
+
+  contribute:
+    desc: Fix formatting/lint, then type-check and test
+    cmds:
+      - task: black:fix
+      - task: ruff:fix
+      - task: mypy
+      - task: test
+
+  qa:
+    desc: Run every check that CI runs (no fixes)
+    cmds:
+      - task: black
+      - task: ruff
+      - task: mypy
+      - task: test
+      - task: hadolint
+      - task: actionlint
+      - task: zizmor
+      - task: gitleaks
+      - task: docs
+
+  black:
+    desc: Run black
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev black . --check --diff --color
+
+  black:fix:
+    desc: Run black fix
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev black .
+
+  ruff:
+    desc: Run ruff
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev ruff check .
+
+  ruff:fix:
+    desc: Run ruff fix
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev ruff check --fix .
+
+  mypy:
+    desc: Run mypy
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev mypy .
+
+  test:
+    desc: Run tests
+    summary: |
+      Run the pytest test suite inside the dev container.
+
+      Usage:
+      - task test
+      - task test -- -v
+      - task test -- --cov=kakuremino
+      - task test -- tests/test_api.py
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev python -m pytest tests/ {{.CLI_ARGS}}
+
+  test:cov:
+    desc: Run the tests with coverage; fails below the floor in pyproject.toml (as CI does)
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev python -m pytest tests/ --cov {{.CLI_ARGS}}
+
+  fuzz:
+    desc: The property tests with 5,000 generated examples each instead of 50 (manual, about a minute)
+    cmds:
+      - $DOCKER_COMPOSE_RUN -e HYPOTHESIS_PROFILE=fuzz dev python -m pytest tests/test_properties.py {{.CLI_ARGS}}
+
+  mutate:
+    desc: Mutation testing (mutmut); without arguments, the security-relevant functions (manual, see AGENTS.md)
+    summary: |
+      Usage:
+      - task mutate                                   (the security-relevant set below)
+      - task mutate -- "kakuremino.core.safety*"      (any module or function pattern)
+      - task shell:dev -- mutmut show <mutant>        (what a survivor changed)
+      Each run starts from a fresh mutants/ (mutmut's reuse of an earlier run gave wrong results after code
+      changes); the default set takes about 4 minutes on 6 cores.
+    vars:
+      # The SSRF check, API keys, redaction, proxy credentials and parsing, the engine's redirect, header
+      # and address checks, the forward proxy's auth and limits, the router's challenge and memory rules.
+      SECURITY_FUNCTIONS: >-
+        "kakuremino.core.safety*"
+        "kakuremino.auth*"
+        "kakuremino.schemas.x_redact__*"
+        "kakuremino.schemas.x__redact_url__*"
+        "kakuremino.core.proxy_pool.x__has_public_host__*"
+        "kakuremino.core.proxy_pool.x__list_entry__*"
+        "kakuremino.core.proxy_pool.x_check_proxy_url__*"
+        "kakuremino.core.proxy_pool.x_parse_proxy_list__*"
+        "kakuremino.core.proxy_pool.x_with_credentials__*"
+        "kakuremino.core.proxy_pool.xǁListProxySourceǁrefresh__*"
+        "kakuremino.core.proxy_pool.xǁNordVpnProxySourceǁ_proxy_url__*"
+        "kakuremino.core.proxy_pool.xǁNordVpnProxySourceǁ_usable__*"
+        "kakuremino.core.router.xǁRouterǁ_keep_clearance__*"
+        "kakuremino.core.router.xǁRouterǁ_remembered_first__*"
+        "kakuremino.core.router.xǁRouterǁ_reuse_clearance__*"
+        "kakuremino.core.router.xǁRouterǁ_solves_once__*"
+        "kakuremino.engines.curl_cffi_engine.x__origin__*"
+        "kakuremino.engines.curl_cffi_engine.x__proxy_problem__*"
+        "kakuremino.engines.curl_cffi_engine.x__redirect_url__*"
+        "kakuremino.engines.curl_cffi_engine.x__is_public_ip__*"
+        "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁ_request_headers__*"
+        "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁ_send__*"
+        "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁfetch__*"
+        "kakuremino.forward_proxy.x__check_proxy_auth__*"
+        "kakuremino.forward_proxy.x__parse_authority__*"
+        "kakuremino.forward_proxy.x__request_url__*"
+        "kakuremino.forward_proxy.xǁForwardProxyǁ_fetch__*"
+        "kakuremino.forward_proxy.xǁForwardProxyǁ_handle_client__*"
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev sh -c 'rm -rf mutants && mutmut run {{.CLI_ARGS | default .SECURITY_FUNCTIONS}} > /dev/null; mutmut results | grep -v "not checked"'
+
+  test:e2e:
+    desc: End-to-end tests of the Docker image (built from source) with a real FlareSolverr
+    cmds:
+      - defer: docker compose --profile e2e down --volumes --remove-orphans
+      - docker compose --profile e2e build e2e-kakuremino e2e-site e2e
+      - docker compose --progress quiet --profile e2e run --rm e2e
+
+  benchmark:
+    desc: Try the real sites in scripts/sites.txt with each engine (manual; never in CI)
+    summary: |
+      Fetches every URL in scripts/sites.txt with each curl_cffi engine (plain, chrome, firefox,
+      safari, firefox with Go's JA3, chrome_android) and, when all fail, with FlareSolverr and with
+      Byparr; prints one row per URL.
+      Sends real requests from this machine's IP address, so results depend on it and on the day.
+
+      Usage:
+      - task benchmark
+      - task benchmark -- --only cookpad
+      - task benchmark -- --solver ''    (without FlareSolverr)
+      - task benchmark -- --byparr ''    (without Byparr)
+    cmds:
+      - defer: docker compose --profile flaresolverr --profile byparr rm --stop --force flaresolverr byparr
+      - docker compose --profile flaresolverr --profile byparr up -d flaresolverr byparr
+      - $DOCKER_COMPOSE_RUN dev python -m scripts.benchmark {{.CLI_ARGS}}
+
+  audit:
+    desc: Audit the runtime dependencies in uv.lock, indirect ones included, for known vulnerabilities (pip-audit)
+    cmds:
+      - >-
+        $DOCKER_COMPOSE_RUN -e HOME=/tmp dev sh -c
+        'uv export --frozen --no-dev --no-emit-project --format requirements-txt --output-file /tmp/requirements.txt --quiet
+        && pip-audit --require-hashes --disable-pip -r /tmp/requirements.txt'
+
+  lock:
+    desc: "Update uv.lock after changing dependencies in pyproject.toml (task lock -- --upgrade-package <name>)"
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev uv lock {{.CLI_ARGS}}
+
+  bump:
+    desc: "Bump the version: task bump -- patch|minor|major (pyproject.toml, uv.lock, docs/openapi.json)"
+    summary: |
+      uv version --bump sets the version in pyproject.toml and uv.lock; docs/openapi.json is
+      regenerated. Doesn't commit, tag or push. On a major bump, check image tags such as
+      kakuremino:1 in README.md and docs/ by hand.
+
+      Usage:
+      - task bump -- patch
+      - task bump -- minor
+      - task bump -- major
+    preconditions:
+      - sh: git diff --quiet HEAD -- pyproject.toml uv.lock docs
+        msg: "pyproject.toml, uv.lock or docs/ have uncommitted changes; commit or stash them first"
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev uv version --bump {{.CLI_ARGS}} --no-sync
+      - task: openapi
+
+  openapi:
+    desc: Regenerate docs/openapi.json from the app (a test fails when it is out of date)
+    cmds:
+      - $DOCKER_COMPOSE_RUN dev python -c "from kakuremino.api import openapi_json; open('docs/openapi.json', 'w').write(openapi_json())"
+
+  docs:
+    desc: Build the docs (strict; warnings fail the build)
+    cmds:
+      - $TOOLS_RUN zensical build --clean --strict
+
+  docs:live:
+    desc: Serve the docs with live reload
+    vars:
+      PORT: '{{.p | default "8001"}}'
+    cmds:
+      - $TOOLS_RUN -p {{.PORT}}:8000 zensical serve --dev-addr 0.0.0.0:8000
+
+  hadolint:
+    desc: Lint the Dockerfile
+    cmds:
+      - $TOOLS_RUN hadolint Dockerfile
+
+  actionlint:
+    desc: Lint GitHub Actions workflows in .github/workflows
+    cmds:
+      - $TOOLS_RUN actionlint -color
+
+  zizmor:
+    desc: Audit GitHub Actions workflows and Dependabot config for security issues
+    cmds:
+      - $TOOLS_RUN zizmor --color=always .
+
+  pinact:
+    desc: Validate GitHub Actions are pinned to commit SHAs
+    summary: |
+      Works without a token. Against GitHub's rate limit, set $PINACT_GITHUB_TOKEN to a fine-grained
+      token with read access to public repositories only: never your `gh` CLI token, since the pinact
+      image (defined in the checked-out compose.yaml) gets it.
+    cmds:
+      - $TOOLS_RUN pinact run --diff
+
+  pinact:fix:
+    desc: Pin GitHub Actions to commit SHAs in-place (token as for `task pinact`)
+    cmds:
+      - $TOOLS_RUN pinact run --fix
+
+  gitleaks:
+    desc: Scan the working tree for secrets (CI also scans the git history)
+    cmds:
+      - $TOOLS_RUN gitleaks dir /repo --redact --no-banner

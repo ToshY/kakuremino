@@ -1,0 +1,84 @@
+[project]
+site_name = "Kakuremino"
+site_description = "An invisibility cloak for your HTTP requests: a self-hosted anti-bot proxy for scrapers."
+site_url = "https://toshy.github.io/kakuremino"
+repo_name = "ToshY/kakuremino"
+repo_url = "https://github.com/ToshY/kakuremino"
+docs_dir = "docs"
+site_dir = "site"
+
+extra_css = [
+    "stylesheets/extra.css",
+]
+
+nav = [
+    { "About" = "index.md" },
+    { "Getting Started" = "getting-started.md" },
+    { "Configuration" = "configuration.md" },
+    { "FlareSolverr API" = "flaresolverr.md" },
+    { "Forward proxy" = "forward-proxy.md" },
+    { "Proxy pools" = "proxy-pools.md" },
+    { "VPN and proxy providers" = "providers.md" },
+    { "Benchmark" = "benchmark.md" },
+    { "When a site stays blocked" = "blocked-sites.md" },
+    { "Engine plugins" = "plugins.md" },
+    { "Development" = "development.md" },
+]
+
+[project.theme]
+font = false
+icon.repo = "fontawesome/brands/github"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+features = [
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.sections",
+    "toc.follow",
+    "navigation.top",
+    "content.code.copy",
+    "content.code.annotate",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to light mode"
+
+[project.extra]
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/ToshY/kakuremino"
+name = "github.com/ToshY/kakuremino"
+
+[project.markdown_extensions.abbr]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.extra]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+# Pygments at build time, as Zensical recommends: no JavaScript highlighter.
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"

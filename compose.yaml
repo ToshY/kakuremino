@@ -1,0 +1,164 @@
+x-dev: &dev
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: dev
+  image: kakuremino-dev
+  user: "${PUID:-1000}:${PGID:-1000}"
+  environment:
+    KAKUREMINO_LOG_FORMAT: text # readable in development; the image defaults to JSON
+  volumes:
+    - .:/app
+
+services:
+  # The profile keeps it out of `docker compose up`. No .env: a checked-out branch's tests and tools
+  # must not see local secrets.
+  dev:
+    <<: *dev
+    profiles: [dev]
+
+  # The only service that loads .env (local secrets, see .env.example).
+  server:
+    <<: *dev
+    stop_signal: SIGINT
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "8000:8000"
+      - "8080:8080" # forward proxy, when enabled
+    command: ["python", "-m", "kakuremino", "serve", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  # QA tools: their only version pins, tag plus digest since a tag can be moved (Dependabot bumps
+  # both). The profile keeps them out of `docker compose up`.
+  hadolint:
+    image: ghcr.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
+    profiles: [tools]
+    entrypoint: ["hadolint"]
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+
+  actionlint:
+    image: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+    profiles: [tools]
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+
+  zizmor:
+    image: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+    profiles: [tools]
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+
+  pinact:
+    image: ghcr.io/toshy/docker-pinact:5.0.2@sha256:ddc2d6a66c897ea15e2ad02fda8c47a5f56cb8305f1fc24fd962e7f1fd2f48df
+    profiles: [tools]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      PINACT_GITHUB_TOKEN: ${PINACT_GITHUB_TOKEN:-}
+    working_dir: /repo
+    volumes:
+      - .:/repo
+
+  gitleaks:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    profiles: [tools]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+
+  zensical:
+    image: zensical/zensical:0.0.74@sha256:320359ae80b496e613a6d03162dbbae388c40dc02033f768612b7a9c449e1faf
+    profiles: [tools]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    working_dir: /docs
+    volumes:
+      - .:/docs
+
+  # Sidecars for trying the external engines (`task up:sidecars`), one profile each.
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+    profiles: [flaresolverr, e2e]
+
+  # FlareSolverr-compatible, with another browser; `task benchmark` tries both.
+  byparr:
+    image: ghcr.io/thephaseless/byparr:3.1.1@sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b
+    profiles: [byparr]
+
+  ja3proxy:
+    image: ghcr.io/lylemi/ja3proxy:v0.6.0@sha256:69ed506749839a2717bbe0b9e15e63df303c8abc34b72b16f9087aa261cb7dbe
+    profiles: [ja3proxy]
+    # Generates a throwaway CA on start; HTTPS through it needs `verify = false` in the engine.
+    command: ["--listen", ":8080", "--tls-fingerprint", "chrome"]
+
+  # E2E_IMAGE: an image already built (release.yml's smoke-test image); otherwise built from source.
+  e2e-kakuremino:
+    image: ${E2E_IMAGE:-kakuremino:e2e}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    profiles: [e2e]
+    environment:
+      KAKUREMINO_CONFIG: /config/kakuremino.yaml
+      KAKUREMINO_API_KEYS: e2e-key-e2e-key-e2e-key-e2e-key-e2e
+      KAKUREMINO_ENGINES__SOLVER__TYPE: flaresolverr
+      KAKUREMINO_ENGINES__SOLVER__URL: http://flaresolverr:8191
+    volumes:
+      - ./tests/e2e/kakuremino.yaml:/config/kakuremino.yaml:ro
+      - e2e-ca:/ca
+
+  # A real Prometheus, to check that it can read the image's metrics.
+  e2e-prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: [e2e]
+    volumes:
+      - ./tests/e2e/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  e2e-site:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    profiles: [e2e]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - .:/app:ro
+    command: ["python", "-m", "tests.e2e.site"]
+    networks:
+      default:
+        aliases: [site, tls-site, solver-site]
+
+  e2e:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    profiles: [e2e]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      E2E_KAKUREMINO_URL: http://e2e-kakuremino:8000
+      E2E_PROXY_URL: http://e2e-kakuremino:8080
+      E2E_FLARESOLVERR_URL: http://flaresolverr:8191
+      E2E_PROMETHEUS_URL: http://e2e-prometheus:9090
+      E2E_API_KEY: e2e-key-e2e-key-e2e-key-e2e-key-e2e
+    volumes:
+      - .:/app:ro
+      - e2e-ca:/ca:ro
+    depends_on: [e2e-kakuremino, e2e-site, e2e-prometheus, flaresolverr]
+    command: ["pytest", "-p", "no:cacheprovider", "tests/e2e"]
+
+volumes:
+  # The image's CA directory; owned by its user (nobody), who writes it.
+  e2e-ca:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=65534,gid=65534
