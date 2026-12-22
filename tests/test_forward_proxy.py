@@ -241,3 +241,9 @@ def test_ca_key_replaces_a_file_left_behind(tmp_path: Path) -> None:
     assert not key_file.is_symlink()
     assert key_file.stat().st_mode & 0o777 == 0o600
     assert elsewhere.read_text() == "someone else's file"
+
+
+def test_clients_need_tls_1_2_or_later() -> None:
+    context = CertificateAuthority.load_or_create(None).context_for("example.com")
+
+    assert context.minimum_version == ssl.TLSVersion.TLSv1_2
