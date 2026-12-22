@@ -21,6 +21,11 @@ on:
 permissions:
   contents: read
 
+# An explicit bash adds pipefail, so a failing command in a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -94,8 +99,17 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           TAG: pr-${{ github.event.pull_request.number }}
         run: |
-          ids=$(gh api --paginate "/users/$OWNER/packages/container/kakuremino/versions" \
-            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id' | xargs)
+          # Before the first image there is no package yet (404), so no previous image either.
+          if ids=$(gh api --paginate "/users/$OWNER/packages/container/kakuremino/versions" \
+            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id' \
+            2> "$RUNNER_TEMP/gh-error" | xargs); then
+            :
+          elif grep -qF "(HTTP 404)" "$RUNNER_TEMP/gh-error"; then
+            ids=""
+          else
+            cat "$RUNNER_TEMP/gh-error" >&2
+            exit 1
+          fi
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
 
       - name: Push
@@ -159,8 +173,17 @@ jobs:
           TAG: pr-${{ github.event.pull_request.number }}
         run: |
           versions="/users/$OWNER/packages/container/kakuremino/versions"
-          ids=$(gh api --paginate "$versions" \
-            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id')
+          # A deleted package (404) holds no images either.
+          if ids=$(gh api --paginate "$versions" \
+            --jq '.[] | select(.metadata.container.tags | index(env.TAG)) | .id' \
+            2> "$RUNNER_TEMP/gh-error"); then
+            :
+          elif grep -qF "(HTTP 404)" "$RUNNER_TEMP/gh-error"; then
+            ids=""
+          else
+            cat "$RUNNER_TEMP/gh-error" >&2
+            exit 1
+          fi
           if [ -z "$ids" ]; then
             echo "No image tagged $TAG."
             exit 0
