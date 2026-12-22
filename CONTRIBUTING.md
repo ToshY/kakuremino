@@ -64,8 +64,10 @@ task contribute  # format, lint, type-check and test
 5. **Update the docs** in `docs/` when behaviour or settings change (`task docs` builds them), and run
    `task openapi` after changing an endpoint or response model.
 6. **Run `task contribute`** (black, ruff, mypy, pytest); `task qa` runs every check CI runs.
-7. **Open a pull request** that says why the change is needed and links its issue. Pull requests are merged by
-   rebase, so keep the branch up to date with `main` by rebasing, not merging.
+7. **Open a pull request** that says why the change is needed and links its issue, with a title in the same
+   style as a commit message. Keep the branch up to date with `main` by rebasing, not merging. Clean commits
+   are rebased onto `main` as they are; otherwise the pull request is squashed into one commit with its title
+   as the message.
 
 The maintainer approves the workflow runs of outside pull requests before CI starts, so checks may wait a
 little.
