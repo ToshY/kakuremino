@@ -64,6 +64,8 @@ class CertificateAuthority:
         key = ec.generate_private_key(ec.SECP256R1())
         cert = self._sign_leaf(host, key)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        # Debian's Python (the image's) leaves the minimum to the system's OpenSSL configuration.
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         # SSLContext loads certificates only from files: a private temp dir (0700), removed once loaded.
         with tempfile.TemporaryDirectory(prefix="kakuremino-certs-") as directory:
             path = Path(directory) / "leaf.pem"
