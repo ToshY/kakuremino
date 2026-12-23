@@ -19,6 +19,9 @@ each engine on its own, plus a few fingerprints your config doesn't have, and su
        [TRAWL as the last engine](configuration.md#example-trawl-as-the-last-engine) on more still. Once a
        solver gets through, [`reuse_minutes`](configuration.md#reusing-a-solved-challenge) saves most of its
        solves.
+    3. **Another Kakuremino elsewhere:** when the site blocks this connection for every engine, a second
+       Kakuremino in another network may get through: check with its own `probe`, then send only that site to
+       it with a [`kakuremino` engine](configuration.md#kakuremino).
 
 When an engine fails on its own, the place to report it is that engine's project, not Kakuremino:
 [curl_cffi](https://github.com/lexiforest/curl_cffi), [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr),
