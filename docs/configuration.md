@@ -548,9 +548,13 @@ A list can also be given as one JSON value instead, as can a map:
 ```
 
 - **Order:** built-in defaults, then the config file, then environment variables. Maps such as `engines`
-  are merged key by key, so a variable can change one setting of an engine defined in the file.
+  are merged key by key, so a variable can change one setting of an engine defined in the file. The built-in
+  engines (`firefox` and `chrome`) only apply while no engine is configured: once the file or a variable
+  defines one, define every engine the routes use.
 - **Values:** a value starting with `[` or `{` is read as JSON, for lists and maps such as `routes` or a
-  pool's `sources`. Anything else is text, converted where needed (`"true"`, `"8080"`).
+  pool's `sources`. Anything else is text, converted where needed (`"true"`, `"8080"`). An empty variable is
+  an empty value, not a missing one, so an empty `type` or `url` stops Kakuremino with an error; to leave a
+  setting out, leave its variable out.
 - **Lists by index:** a number in the name is a position in a list, counting from 0:
   `KAKUREMINO_ROUTES__1__CHAIN__0` is the first engine of the second route. An index changes that entry
   of the list from the config file (or from a JSON variable), so a variable can change one route; the
@@ -569,6 +573,42 @@ A list can also be given as one JSON value instead, as can a map:
   A variable with `__` that doesn't start with a setting (`engines`, `routes`, `proxy`, `proxy_pools`,
   `limits`, `allow_private_targets`) stops Kakuremino with an error, since it's most likely a typo.
 - At startup, Kakuremino logs the names of the variables it used, never their values.
+
+### Optional settings in Compose
+
+Compose passes every variable listed under `environment` to the container, empty or not, so a Compose file
+shared between setups can't list the parts of an engine or route that only some setups have. Give such
+settings as a whole map or list in one variable instead, with a default in Compose, and set it in `.env` only
+where it's needed:
+
+```yaml title="compose.yaml"
+services:
+  kakuremino:
+    image: ghcr.io/toshy/kakuremino:1
+    environment:
+      KAKUREMINO_ENGINES__FIREFOX__TYPE: curl_cffi
+      KAKUREMINO_ENGINES__FIREFOX__IMPERSONATE: firefox
+      KAKUREMINO_ENGINES__CHROME__TYPE: curl_cffi
+      KAKUREMINO_ENGINES__CHROME__IMPERSONATE: chrome
+      KAKUREMINO_ENGINES: '${KAKUREMINO_EXTRA_ENGINES:-{}}'
+      KAKUREMINO_ROUTES: '${KAKUREMINO_ROUTES:-[{"hosts": ["*"], "chain": ["firefox", "chrome"]}]}'
+      ELSEWHERE_API_KEY: ${ELSEWHERE_API_KEY:-}
+```
+
+Without anything in `.env`, that's the two engines and one route for every host. A setup that sends one site
+to [another Kakuremino](#kakuremino) adds to its `.env`:
+
+```shell
+ELSEWHERE_API_KEY="<API_KEY>"
+KAKUREMINO_EXTRA_ENGINES='{"elsewhere": {"type": "kakuremino", "url": "https://kakuremino.example.net", "api_key": "env://ELSEWHERE_API_KEY"}}'
+KAKUREMINO_ROUTES='[{"hosts": ["www.example.com"], "chain": ["elsewhere"]}, {"hosts": ["*"], "chain": ["firefox", "chrome"]}]'
+```
+
+- **Engines are added:** the JSON map is merged with the engines from the separate variables, so `.env` only
+  holds the extra ones.
+- **Routes are replaced:** the list in `.env` takes the default's place, so it repeats the general route, last,
+  since routes are matched in order.
+- **Quotes:** keep the single quotes around the JSON, in `compose.yaml` and in `.env`.
 
 ### Secret references
 
