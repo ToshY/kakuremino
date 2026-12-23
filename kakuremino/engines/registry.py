@@ -19,12 +19,17 @@ from kakuremino.engines.flaresolverr_engine import (
     FlareSolverrEngine,
     FlareSolverrEngineConfig,
 )
+from kakuremino.engines.kakuremino_engine import (
+    KakureminoEngine,
+    KakureminoEngineConfig,
+)
 
 ENTRY_POINT_GROUP = "kakuremino.engines"
 
 BUILTIN: dict[str, EngineType[Any]] = {
     "curl_cffi": EngineType(CurlCffiEngineConfig, CurlCffiEngine),
     "flaresolverr": EngineType(FlareSolverrEngineConfig, FlareSolverrEngine),
+    "kakuremino": EngineType(KakureminoEngineConfig, KakureminoEngine),
 }
 
 

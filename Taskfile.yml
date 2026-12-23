@@ -176,6 +176,8 @@ tasks:
         "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁ_request_headers__*"
         "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁ_send__*"
         "kakuremino.engines.curl_cffi_engine.xǁCurlCffiEngineǁfetch__*"
+        "kakuremino.engines.kakuremino_engine.xǁKakureminoEngineǁfetch__*"
+        "kakuremino.engines.kakuremino_engine.xǁKakureminoEngineǁ_auth__*"
         "kakuremino.forward_proxy.x__check_proxy_auth__*"
         "kakuremino.forward_proxy.x__parse_authority__*"
         "kakuremino.forward_proxy.x__request_url__*"
