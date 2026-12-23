@@ -62,11 +62,13 @@ with [secret references](#secret-references).
 
 ## Engines
 
-Every engine has a name (its key under `engines`) and a `type`. Two types are built in:
+Every engine has a name (its key under `engines`) and a `type`. Three types are built in:
 
 - [curl_cffi](#curl_cffi): browser fingerprints without a browser; fast, and enough for most protected pages.
 - [flaresolverr](#flaresolverr): a real browser, through a FlareSolverr-compatible solver; slow, for challenge
   pages.
+- [kakuremino](#kakuremino): another Kakuremino, in another network; for sites that block the address this
+  one runs from.
 
 [Plugins](plugins.md) can add more. Every engine, whatever its type, also has
 [retries](#retries-every-engine), a [response size](#response-size-every-engine) limit and an optional
@@ -227,6 +229,100 @@ services:
   60 seconds such a request is cut off.
 - `GET` and form `POST` requests both work through TRAWL.
 - TRAWL solves CAPTCHAs on pages by default; see its documentation for its settings.
+
+### kakuremino: another Kakuremino { #kakuremino }
+
+Hands the request to another Kakuremino over its API (`POST /api/v1/fetch`), which fetches it with its own
+engines and routes, from its own address. Some sites block the address Kakuremino runs from whatever the
+engine, a real browser included: `kakuremino probe` shows every engine blocked, or a browser engine "through"
+with a small page titled like "Access blocked". A second Kakuremino in another network can get through there;
+send only those sites to it.
+
+| Field | Default | Description |
+|---|---|---|
+| `type` | | `kakuremino` |
+| `url` | | Base URL of the other Kakuremino, such as `https://kakuremino.example.net`. |
+| `api_key` | none | One of the other Kakuremino's [API keys](getting-started.md#api-keys). Use an `https://` URL when it crosses the internet, or the key travels readable. |
+| `timeout` | `120` | Seconds the other Kakuremino may take per request, its whole chain included. |
+
+- **The answer comes back as it is:** status, headers, cookies and body, images and other binary content
+  included. This Kakuremino judges it with its own block detection, like any engine's answer.
+- **Redirects:** the other Kakuremino follows them and checks every hop with its own
+  [safety check](getting-started.md#safety); this one checks the first URL.
+- **Every method,** with a text body (the API takes the body as a JSON string); a binary request body counts as
+  the engine failing.
+- **Health:** [`kakuremino engines --health`](getting-started.md#get-apiv1engineshealth) checks that the other
+  Kakuremino answers and accepts the key.
+- **Versions:** the other one may run any version; from 1.1.0 on it sends each cookie on its own, before that
+  the cookies don't come back.
+
+=== "`kakuremino.toml`"
+
+    ```toml
+    [engines]
+    firefox = { type = "curl_cffi", impersonate = "firefox" }
+    chrome = { type = "curl_cffi", impersonate = "chrome" }
+    elsewhere = { type = "kakuremino", url = "https://kakuremino.example.net", api_key = "env://ELSEWHERE_API_KEY" }
+
+    # In front of the general route ("*"): routes are matched in order.
+    [[routes]]
+    hosts = ["www.example.com"]
+    chain = ["elsewhere"]
+
+    [[routes]]
+    hosts = ["*"]
+    chain = ["firefox", "chrome"]
+    ```
+
+=== "`kakuremino.yaml`"
+
+    ```yaml
+    engines:
+      firefox: { type: curl_cffi, impersonate: firefox }
+      chrome: { type: curl_cffi, impersonate: chrome }
+      elsewhere: { type: kakuremino, url: "https://kakuremino.example.net", api_key: "env://ELSEWHERE_API_KEY" }
+
+    routes:
+      # In front of the general route ("*"): routes are matched in order.
+      - hosts: ["www.example.com"]
+        chain: [elsewhere]
+      - hosts: ["*"]
+        chain: [firefox, chrome]
+    ```
+
+`env://ELSEWHERE_API_KEY` reads the key from an environment variable, so it isn't in the file
+(see [Secret references](#secret-references)).
+
+#### Example: on bunny.net Magic Containers
+
+[Magic Containers](https://bunny.net/magic-containers/?ref=pji59zr7a4 "Referral link") by [bunny.net](https://bunny.net?ref=pji59zr7a4 "Referral link")
+run a container in the regions you pick and give it an HTTPS address, which is all the other Kakuremino needs. In a test that led to this
+engine, a recipe site behind Akamai blocked a server's address for every engine, a real browser included; from
+a Magic Container in the same country, Firefox's fingerprint got the page.
+
+Create an app with one container:
+
+| Setting | Value |
+|---|---|
+| Image | `ghcr.io/toshy/kakuremino` (public on GitHub's registry), tag `1` |
+| Endpoints | One **CDN** endpoint on port `8000`, the API. Remove the endpoint on `8080` bunny.net adds from the image: that's the forward proxy, which is off without a config. No Anycast IP needed. |
+| Persistent volumes | none |
+| Environment variables | Keep `SSL_CERT_FILE` and `PYTHONUNBUFFERED`, which come from the image (without `SSL_CERT_FILE`, HTTPS fails). Add `KAKUREMINO_API_KEYS` with a key of at least 32 characters, such as from `openssl rand -hex 32`: the endpoint is public. |
+| Region | One region, near the sites it's for |
+
+Without a config file it uses the built-in engines (curl_cffi with Firefox's fingerprint, then Chrome's).
+Before pointing an engine at it, check that its address gets through to the site, with its own probe:
+
+```shell
+curl -s https://<NAME>.b-cdn.net/api/v1/health
+curl -s -H "Authorization: Bearer <API_KEY>" -H "Content-Type: application/json" \
+  -d '{"url": "https://www.example.com/page"}' https://<NAME>.b-cdn.net/api/v1/probe
+```
+
+Then use `https://<NAME>.b-cdn.net` as `url` of a `kakuremino` engine, with the key as `api_key`, as in the
+example above. Magic Containers run `linux/amd64` images only, which Kakuremino's image has. bunny.net's
+documentation doesn't say whether a container's outgoing address stays the same over time; when a site starts
+failing again, run the probe above first.
 
 ### Retries (every engine)
 

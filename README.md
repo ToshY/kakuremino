@@ -64,6 +64,8 @@ and hands it back.
 - **A real browser as last resort:** any FlareSolverr-compatible solver, such as
   [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr), [Byparr](https://github.com/ThePhaseless/Byparr)
   or [TRAWL](https://github.com/germondai/trawl), and optionally reusing what it solved for later requests.
+- **Another Kakuremino as engine:** send the sites that block your server's address to a second Kakuremino in
+  another network.
 - **Three ways in:** a REST API, a FlareSolverr-compatible API (a drop-in for Mealie, Prowlarr and others),
   and an HTTP(S) forward proxy.
 - **Proxy pools:** rotation, retries and cooldowns; proxy lists, DNS-based sources (one hostname, many
