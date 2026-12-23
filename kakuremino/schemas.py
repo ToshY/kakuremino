@@ -125,6 +125,10 @@ class FetchResponse(BaseModel):
     headers: dict[str, str]
     body: str
     body_encoding: Literal["text", "base64"]
+    cookies: list[str] = Field(
+        description="Each Set-Cookie header on its own; `headers` joins them, and cookie dates "
+        "contain commas."
+    )
     engine: str
     blocked: str | None
     attempts: list[AttemptResponse]
@@ -215,6 +219,7 @@ def fetch_response(result: FetchResult) -> FetchResponse:
         headers=response.headers,
         body=body,
         body_encoding=encoding,
+        cookies=response.cookies,
         engine=result.engine,
         blocked=result.blocked,
         attempts=[attempt_response(a) for a in result.attempts],

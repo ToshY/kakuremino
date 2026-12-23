@@ -90,6 +90,7 @@ curl -X POST http://localhost:8000/api/v1/fetch \
   "headers": {"content-type": "text/html; charset=utf-8", "...": "..."},
   "body": "<!DOCTYPE html>...",
   "body_encoding": "text",
+  "cookies": [],
   "engine": "firefox",
   "blocked": null,
   "attempts": [
@@ -99,6 +100,7 @@ curl -X POST http://localhost:8000/api/v1/fetch \
 ```
 
 - `body_encoding` is `text` for text, JSON, XML and JavaScript responses, otherwise `base64`.
+- `cookies` lists each `Set-Cookie` header on its own; `headers` joins them, and cookie dates contain commas.
 - `blocked` says why the final response still looks blocked, or is `null`.
 - Errors: `403` when the target or host isn't allowed, `502` when the host can't be resolved or every
   engine failed (the `detail` lists the attempts), `401` for a missing or wrong API key.
