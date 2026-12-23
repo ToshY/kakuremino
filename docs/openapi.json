@@ -761,6 +761,14 @@
             ],
             "title": "Body Encoding"
           },
+          "cookies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cookies",
+            "description": "Each Set-Cookie header on its own; `headers` joins them, and cookie dates contain commas."
+          },
           "engine": {
             "type": "string",
             "title": "Engine"
@@ -791,6 +799,7 @@
           "headers",
           "body",
           "body_encoding",
+          "cookies",
           "engine",
           "blocked",
           "attempts"

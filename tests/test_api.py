@@ -80,6 +80,16 @@ def test_fetch_binary_is_base64(client: TestClient, site: str) -> None:
     assert base64.b64decode(data["body"]) == b"\x89PNG\r\n\x1a\n\x00\xff"
 
 
+def test_fetch_lists_each_cookie_on_its_own(client: TestClient, site: str) -> None:
+    # `headers` joins them with ", ", which the commas in cookie dates make ambiguous.
+    data = client.post("/api/v1/fetch", json={"url": f"{site}/cookies"}).json()
+
+    assert data["cookies"] == [
+        "a=1; Expires=Wed, 21 Oct 2037 07:28:00 GMT; Path=/",
+        "b=2; Expires=Thu, 22 Oct 2037 07:28:00 GMT; Path=/",
+    ]
+
+
 def test_browser_engine_replaces_client_user_agent(
     client: TestClient, site: str
 ) -> None:
