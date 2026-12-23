@@ -89,7 +89,7 @@ skip_covered = true
 
 [tool.mutmut]
 source_paths = ["kakuremino/"]
-also_copy = ["docs/"]
+also_copy = ["docs/", "scripts/"]
 pytest_add_cli_args = ["-p", "no:cacheprovider"]
 
 [tool.pytest]
