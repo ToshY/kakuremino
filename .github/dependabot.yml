@@ -32,6 +32,13 @@ updates:
     target-branch: main
     schedule:
       interval: monthly
+    # The dev image tests on the Python version prod runs (distroless), so both change together, by
+    # hand. Digest updates still come.
+    ignore:
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
     cooldown:
       default-days: 7
 
