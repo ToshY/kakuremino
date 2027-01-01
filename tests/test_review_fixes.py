@@ -76,7 +76,8 @@ def open_via_proxy(
         ) as r:
             return int(r.status)
     except urllib.error.HTTPError as e:
-        return e.code
+        with e:
+            return e.code
 
 
 def test_non_ascii_proxy_password_is_refused_not_a_crash(

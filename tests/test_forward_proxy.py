@@ -137,11 +137,14 @@ def test_head_request(client: TestClient, tls_site: str) -> None:
 
 
 def test_private_target_refused(site: str) -> None:
-    with TestClient(create_app(proxy_config(allow_private_targets=False))) as client:
-        response = get(client, f"{site}/ok")
+    with (
+        TestClient(create_app(proxy_config(allow_private_targets=False))) as client,
+        get(client, f"{site}/ok") as response,
+    ):
+        body = response.read()
 
     assert response.status == 403
-    assert b"non-public address" in response.read()
+    assert b"non-public address" in body
 
 
 def test_not_a_proxy_request(client: TestClient) -> None:
