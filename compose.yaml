@@ -32,7 +32,7 @@ services:
   # QA tools: their only version pins, tag plus digest since a tag can be moved (Dependabot bumps
   # both). The profile keeps them out of `docker compose up`.
   hadolint:
-    image: ghcr.io/hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
+    image: ghcr.io/hadolint/hadolint:v2.20.0@sha256:7e7f666cce0dbb21a0e4b0fea3de46ad2bb721202c45ec6653412292fce94d42
     profiles: [tools]
     entrypoint: ["hadolint"]
     working_dir: /repo
@@ -47,7 +47,7 @@ services:
       - .:/repo:ro
 
   zizmor:
-    image: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+    image: ghcr.io/zizmorcore/zizmor:1.34.0@sha256:7f345fd799c6c70a228d2e32e36cd5cf679fd622bc4431bc9cd8a8c02cda27c3
     profiles: [tools]
     working_dir: /repo
     volumes:
@@ -72,7 +72,7 @@ services:
       - .:/repo:ro
 
   zensical:
-    image: zensical/zensical:0.1.6@sha256:5cbe3581f57808251c178b4ec5176f73a4c4189d485b2579d25126a31ea91f9d
+    image: zensical/zensical:0.1.8@sha256:9145cea561ea585f78ef82f6f183e52bab51a5f87517f37d1cea19fc116b1858
     profiles: [tools]
     user: "${PUID:-1000}:${PGID:-1000}"
     working_dir: /docs
